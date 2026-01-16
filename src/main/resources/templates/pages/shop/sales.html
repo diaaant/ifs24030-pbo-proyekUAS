@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/base}">
+<head><title>Riwayat Penjualan</title></head>
+<body>
+    <div layout:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Riwayat Penjualan</h4>
+            <a href="/shop/dashboard" class="btn btn-outline-primary btn-sm rounded-pill px-3">Lihat Grafik</a>
+        </div>
+
+        <div class="card p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">No</th>
+                            <th>Tanggal</th>
+                            <th>Produk</th>
+                            <th>Jumlah (Qty)</th>
+                            <th class="text-end pe-4">Total Pendapatan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="sale, iter : ${sales}">
+                            <td class="ps-4 text-muted small" th:text="${iter.count}"></td>
+                            <td class="small fw-medium text-secondary" th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy, HH:mm')}"></td>
+                            <td>
+                                <span class="fw-bold" th:text="${sale.product.name}"></span>
+                            </td>
+                            <td th:text="${sale.quantity} + ' Pcs'"></td>
+                            <td class="text-end pe-4 fw-bold text-success" th:text="'Rp ' + ${#numbers.formatDecimal(sale.totalPrice, 0, 'COMMA', 0, 'POINT')}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(sales)}">
+                            <td colspan="5" class="text-center py-5 text-muted">Belum ada transaksi terekam.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

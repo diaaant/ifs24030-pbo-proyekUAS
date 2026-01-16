@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" 
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>Dashboard Utama - ElectronicsShop</title>
+</head>
+<body>
+
+    <div layout:fragment="content">
+        <!-- Header Welcome -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-md-flex align-items-center justify-content-between bg-white p-4 rounded-3 shadow-sm">
+                    <div>
+                        <h3 class="fw-bold mb-1 text-dark">Selamat Datang, <span th:text="${auth.name}">Admin</span>! 👋</h3>
+                        <p class="text-muted mb-0">Berikut adalah ringkasan performa tokomu hari ini.</p>
+                    </div>
+                    <div class="mt-3 mt-md-0">
+                        <a href="/shop/products/add" class="btn btn-primary me-2">
+                            <i class="bi bi-plus-circle me-2"></i>Tambah Produk
+                        </a>
+                        <a href="/shop/sales" class="btn btn-outline-secondary">
+                            <i class="bi bi-receipt me-2"></i>Lihat Penjualan
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kartu Statistik Utama -->
+        <div class="row g-4 mb-4">
+            <!-- Total Produk Card -->
+            <div class="col-md-6 col-xl-3">
+                <div class="card h-100 p-3 shadow-sm border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded-3 text-primary">
+                            <i class="bi bi-box-seam fs-3"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <p class="text-muted small fw-bold text-uppercase mb-1">Total Inventori</p>
+                            <h3 class="mb-0 fw-bold" th:text="${totalProducts}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Penjualan Card -->
+            <div class="col-md-6 col-xl-3">
+                <div class="card h-100 p-3 shadow-sm border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded-3 text-success">
+                            <i class="bi bi-cart-check fs-3"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <p class="text-muted small fw-bold text-uppercase mb-1">Total Transaksi</p>
+                            <h3 class="mb-0 fw-bold" th:text="${totalSalesTransactions}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Hari Ini (Visual Variasi) -->
+            <div class="col-md-12 col-xl-6">
+                <div class="card h-100 p-3 shadow-sm border-0 bg-dark text-white">
+                    <div class="card-body py-2">
+                        <h6 class="text-uppercase small opacity-75 fw-bold mb-3">Saran Manajemen</h6>
+                        <p class="mb-0 small">Pastikan stok produk yang berlabel <span class="text-warning fw-bold">"Menipis"</span> segera diperbarui agar penjualan tidak terhambat.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Grafik Penjualan Produk (Kiri) -->
+            <div class="col-lg-8 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0">Tren Penjualan Produk</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div style="height: 350px;">
+                            <canvas id="homeChart"></canvas>
+                        </div>
+                        <div th:if="${#lists.isEmpty(salesStats)}" class="text-center py-5 text-muted">
+                            <i class="bi bi-bar-chart fs-1 opacity-25 d-block mb-2"></i>
+                            <p>Belum ada data penjualan untuk ditampilkan di grafik.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Produk Baru Ditambahkan (Kanan) -->
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0">Produk Terbaru</h5>
+                    </div>
+                    <div class="card-body px-4">
+                        <div class="list-group list-group-flush mt-2">
+                            <!-- Loop Produk Terbaru -->
+                            <div th:each="prod : ${recentProducts}" class="list-group-item px-0 py-3 bg-transparent">
+                                <div class="d-flex align-items-center">
+                                    <img th:src="${prod.imagePath != null ? '/uploads/' + prod.imagePath : 'https://placehold.co/100'}" 
+                                         class="rounded-3 shadow-sm me-3" 
+                                         width="50" height="50" style="object-fit: cover;">
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <h6 class="mb-0 fw-bold text-truncate" th:text="${prod.name}">Nama Produk</h6>
+                                        <small class="text-primary fw-bold" th:text="'Rp ' + ${#numbers.formatDecimal(prod.price, 0, 'COMMA', 0, 'POINT')}"></small>
+                                    </div>
+                                    <div class="ms-2">
+                                        <span class="badge bg-light text-dark border fw-normal" th:text="'Stok: ' + ${prod.stock}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Jika Kosong -->
+                            <div th:if="${#lists.isEmpty(recentProducts)}" class="text-center py-5 text-muted">
+                                <p class="small">Belum ada produk terdaftar.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-4 px-4 text-center">
+                        <a href="/shop/products" class="btn btn-light btn-sm w-100 fw-bold">Lihat Semua Produk &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Chart JS Khusus Dashboard -->
+    <th:block layout:fragment="script">
+    <script th:inline="javascript">
+        /* Mengambil data statistik dari Controller */
+        const statsData = [[${salesStats}]]; 
+        
+        if (statsData && statsData.length > 0) {
+            const ctx = document.getElementById('homeChart').getContext('2d');
+            
+            // Konfigurasi Chart.js
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: statsData.map(item => item[0]), // Nama Produk
+                    datasets: [{
+                        label: 'Total Qty Terjual',
+                        data: statsData.map(item => item[1]), // Jumlah Terjual
+                        backgroundColor: '#4361ee',
+                        hoverBackgroundColor: '#3f37c9',
+                        borderRadius: 8,
+                        barThickness: 30
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { borderDash: [5, 5], drawBorder: false },
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+    </th:block>
+
+</body>
+</html>

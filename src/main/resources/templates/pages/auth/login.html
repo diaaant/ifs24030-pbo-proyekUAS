@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/base}">
+<head><title>Masuk</title></head>
+<body>
+    <div layout:fragment="content" class="row justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="col-md-4">
+            <div class="card p-4">
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-shield-lock-fill fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold">Selamat Datang</h4>
+                    <p class="text-muted small">Masuk untuk mengelola toko Anda</p>
+                </div>
+
+                <form th:action="@{/auth/login/post}" method="post" th:object="${loginForm}">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger p-2 small" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Email</label>
+                        <input type="email" th:field="*{email}" class="form-control" placeholder="admin@toko.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Kata Sandi</label>
+                        <input type="password" th:field="*{password}" class="form-control" placeholder="••••••••" required>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rem" th:field="*{rememberMe}">
+                        <label class="form-check-label small" for="rem">Ingat saya</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fs-6">Masuk Sekarang</button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center small text-muted">Belum punya akun? <a th:href="@{/auth/register}" class="text-decoration-none fw-bold">Daftar</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

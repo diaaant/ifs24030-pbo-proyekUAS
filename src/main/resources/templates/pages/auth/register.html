@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/base}">
+<head><title>Daftar</title></head>
+<body>
+    <div layout:fragment="content" class="row justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="col-md-4">
+            <div class="card p-4">
+                <div class="text-center mb-4">
+                    <h4 class="fw-bold">Buat Akun</h4>
+                    <p class="text-muted small">Mulai kelola inventaris Anda hari ini</p>
+                </div>
+
+                <form th:action="@{/auth/register/post}" method="post" th:object="${registerForm}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Nama Lengkap</label>
+                        <input type="text" th:field="*{name}" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Email</label>
+                        <input type="email" th:field="*{email}" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Kata Sandi</label>
+                        <input type="password" th:field="*{password}" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fs-6">Daftar Akun</button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center small text-muted">Sudah punya akun? <a th:href="@{/auth/login}" class="text-decoration-none fw-bold">Masuk</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

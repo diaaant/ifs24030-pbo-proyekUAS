@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/base}">
+<head><title>Form Produk</title></head>
+<body>
+    <div layout:fragment="content" class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card p-4">
+                <h4 class="fw-bold mb-4" th:text="${productForm.id == null ? 'Tambah Produk' : 'Edit Produk'}"></h4>
+                <form th:action="@{/shop/products/save}" th:object="${productForm}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" th:field="*{id}">
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small text-muted">Nama Produk</label>
+                            <input type="text" th:field="*{name}" class="form-control" placeholder="Contoh: Coffee Beans" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small text-muted">Harga (Rp)</label>
+                            <input type="number" th:field="*{price}" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small text-muted">Stok Saat Ini</label>
+                            <input type="number" th:field="*{stock}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small text-muted">Foto Produk</label>
+                            <input type="file" th:field="*{image}" class="form-control" accept="image/*" id="imgInput">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">Deskripsi</label>
+                        <textarea th:field="*{description}" class="form-control" rows="4" placeholder="Jelaskan spesifikasi produk..."></textarea>
+                    </div>
+
+                    <div id="previewContainer" class="mb-4 d-none">
+                        <label class="form-label fw-bold small text-muted">Preview Gambar:</label>
+                        <img id="imgPreview" src="#" class="d-block rounded border shadow-sm" style="max-width: 200px;">
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end border-top pt-4">
+                        <a href="/shop/products" class="btn btn-light px-4 border">Batal</a>
+                        <button type="submit" class="btn btn-primary px-4">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <th:block layout:fragment="script">
+    <script>
+        imgInput.onchange = evt => {
+            const [file] = imgInput.files
+            if (file) {
+                imgPreview.src = URL.createObjectURL(file)
+                previewContainer.classList.remove('d-none')
+            }
+        }
+    </script>
+    </th:block>
+</body>
+</html>
