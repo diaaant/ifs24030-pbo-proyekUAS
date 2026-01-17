@@ -24,12 +24,7 @@ public class FileStorageService {
         }
 
         // Generate unique filename
-        String originalFilename = file.getOriginalFilename();
-        String fileExtension = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
-        }
-
+        String fileExtension = extractFileExtension(file.getOriginalFilename());
         String filename = "cover_" + todoId.toString() + fileExtension;
 
         // Simpan file
@@ -63,18 +58,25 @@ public class FileStorageService {
             Files.createDirectories(uploadPath);
         }
 
-        String originalFilename = file.getOriginalFilename();
-        String fileExtension = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
-        }
-
-        // Format: student_UUID.ext
+        String fileExtension = extractFileExtension(file.getOriginalFilename());
         String filename = "student_" + studentId.toString() + fileExtension;
 
         Path filePath = uploadPath.resolve(filename);
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
         return filename;
+    }
+
+    // Helper method untuk extract file extension
+    private String extractFileExtension(String originalFilename) {
+        if (originalFilename == null) {
+            return "";
+        }
+        
+        if (!originalFilename.contains(".")) {
+            return "";
+        }
+        
+        return originalFilename.substring(originalFilename.lastIndexOf("."));
     }
 }
