@@ -16,7 +16,7 @@ jobs:
         env:
           POSTGRES_DB: proyek_pbo_shop
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: diantbn
+          POSTGRES_PASSWORD: diantbn  # <--- Password Database Server
         ports:
           - 5432:5432
         options: >-
@@ -37,9 +37,14 @@ jobs:
 
       - name: Copy and configure application.properties
         run: |
-          cp src/main/resources/application.properties.template src/main/resources/application.properties
+          # Copy template jika ada, atau pastikan file properties ada
+          cp src/main/resources/application.properties.template src/main/resources/application.properties || true
+          
+          # KONFIGURASI PENTING: Menyamakan settingan aplikasi dengan Service Postgres di atas
+          sed -i 's|spring.datasource.url=.*|spring.datasource.url=jdbc:postgresql://localhost:5432/proyek_pbo_shop|g' src/main/resources/application.properties
           sed -i 's|spring.datasource.username=.*|spring.datasource.username=postgres|g' src/main/resources/application.properties
-          sed -i 's|spring.datasource.password=.*|spring.datasource.password=postgres|g' src/main/resources/application.properties
+          # PERBAIKAN: Ubah password menjadi 'diantbn' agar cocok dengan env services
+          sed -i 's|spring.datasource.password=.*|spring.datasource.password=diantbn|g' src/main/resources/application.properties
 
       - name: Wait for PostgreSQL
         run: |
@@ -57,6 +62,7 @@ jobs:
 
       - name: Upload test report
         uses: actions/upload-artifact@v4
+        if: always() # Upload report meskipun test gagal
         with:
           name: test-results
           path: target/site/jacoco/
@@ -66,17 +72,14 @@ jobs:
         run: |
           ./mvnw clean package -DskipTests
 
-      # 🔹 Verifikasi bahwa JAR memiliki manifest dan dapat dijalankan
+      # 🔹 Verifikasi JAR
       - name: Verify executable JAR
         run: |
           echo "Checking manifest..."
           jar tf target/*.jar | grep META-INF/MANIFEST.MF
-          jar xf target/*.jar META-INF/MANIFEST.MF
-          cat META-INF/MANIFEST.MF
-          echo "Testing java -jar startup..."
-          java -jar target/*.jar --spring.main.web-application-type=none --logging.level.root=OFF &
-          sleep 10
-          pkill -f 'java -jar' || true
+          # Kita hanya cek manifest, tidak perlu menjalankannya terlalu lama di CI
+          # (Opsional) Test start sebentar lalu kill
+          timeout 15s java -jar target/*.jar --spring.main.web-application-type=none --logging.level.root=OFF || true
 
       # 🔹 Upload hasil build (opsional)
       - name: Upload JAR artifact
